@@ -7,6 +7,10 @@ enum SelfTest {
         let args = CommandLine.arguments
         let output = args.count > 2 ? URL(fileURLWithPath: args[2], isDirectory: true) : URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Paperbooth-tests")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        // Clear only this test's own folders so a rerun into the same directory starts clean.
+        for name in ["import-photos", "session-tests", "facebook-ready", "not-a-directory", "manual-mode-sheets"] {
+            try? FileManager.default.removeItem(at: output.appendingPathComponent(name))
+        }
         func require(_ condition: Bool, _ message: String) throws {
             if !condition { throw BoothError.message(message) }
         }
@@ -71,6 +75,11 @@ enum SelfTest {
         try data.write(to: output.appendingPathComponent("test-sheet.jpg"))
         let long = SheetRenderer.render(photos: [], style: SheetStyle(title: String(repeating: "A wonderful celebration ", count: 5)))
         try (long.representations[0] as! NSBitmapImageRep).representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent("test-long-title.png"))
+        let blankTitle = SheetRenderer.render(photos: [], style: SheetStyle(title: "  \n "))
+        let fallbackTitle = SheetRenderer.render(photos: [], style: SheetStyle(title: "YOUR EVENT"))
+        try require((blankTitle.representations[0] as! NSBitmapImageRep).bitmapData.map { Data(bytes: $0, count: 1200 * (blankTitle.representations[0] as! NSBitmapImageRep).bytesPerRow) }
+                    == (fallbackTitle.representations[0] as! NSBitmapImageRep).bitmapData.map { Data(bytes: $0, count: 1200 * (blankTitle.representations[0] as! NSBitmapImageRep).bytesPerRow) },
+                    "Whitespace-only title did not fall back to YOUR EVENT")
         let preferenceSuite = "local.paperbooth.tests.\(UUID().uuidString)"
         let testPreferences = UserDefaults(suiteName: preferenceSuite)!
         defer { testPreferences.removePersistentDomain(forName: preferenceSuite) }

@@ -98,7 +98,7 @@ enum SheetRenderer {
             text("THE PHOTO COLLECTION", in: NSRect(x: titleRect.minX + 56, y: titleRect.minY + 82, width: 688, height: 32),
                  font: .systemFont(ofSize: 17, weight: .semibold), color: ink.withAlphaComponent(0.65), tracking: 3, alignment: .left)
             let titleBox = NSRect(x: titleRect.minX + 54, y: titleRect.minY + 147, width: 692, height: 225)
-            let title = style.title.isEmpty ? "YOUR EVENT" : style.title
+            let title = style.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "YOUR EVENT" : style.title
             var fontSize: CGFloat = 72
             while fontSize > 24 {
                 let font = NSFont.systemFont(ofSize: fontSize, weight: .bold)

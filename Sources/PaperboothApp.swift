@@ -75,6 +75,7 @@ struct BoothView: View {
                     if guestDisplay.isOpen { guestDisplay.close() }
                     else { model.showSettings = true }
                 } label: { Label(guestDisplay.isOpen ? "Close Guest View" : "Guest View", systemImage: "display.2") }
+                    .disabled(model.takingPhotos && !guestDisplay.isOpen)
                 Label("6 × 4 LANDSCAPE", systemImage: "rectangle").font(.system(size: 10, weight: .semibold)).tracking(1)
                     .padding(.horizontal, 14).padding(.vertical, 9).background(.white.opacity(0.7), in: Capsule())
                 Button { NSApp.keyWindow?.toggleFullScreen(nil) } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.help("Toggle full screen")
@@ -295,8 +296,10 @@ struct SetupView: View {
                     Stepper("Countdown: \(model.countdownSeconds) seconds per photo", value: $model.countdownSeconds, in: 2...10)
                 }
                 Section("Replaceable artwork") {
-                    artworkRow("Background", name: model.backgroundName, kind: "background", present: model.background != nil)
-                    artworkRow("Title cell", name: model.titleArtworkName, kind: "titleArtwork", present: model.titleArtwork != nil)
+                    artworkRow("Background", name: model.backgroundName, kind: "background", present: model.background != nil,
+                               unused: model.templateReplacesBackground)
+                    artworkRow("Title cell", name: model.titleArtworkName, kind: "titleArtwork", present: model.titleArtwork != nil,
+                               unused: model.overlayPhotoRects != nil)
                     artworkRow("Overlay", name: model.overlayName, kind: "overlay", present: model.overlay != nil)
                     if model.overlayPhotoRects != nil {
                         Text("Photo placement is matched to this template. Its artwork includes the background and event title.").font(.caption).foregroundStyle(.secondary)
@@ -328,16 +331,21 @@ struct SetupView: View {
                     Text("Print on 6 × 4-inch landscape paper; select the matching paper size and borderless mode if your printer supports it.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-            }.formStyle(.grouped)
+            }.formStyle(.grouped).disabled(model.takingPhotos)
         }.padding(24).frame(width: 650, height: 680).onAppear { guestDisplay.refresh() }
     }
 
-    private func artworkRow(_ title: String, name: String, kind: String, present: Bool) -> some View {
+    // A calibrated template hides the title cell, and its base image replaces the background.
+    private func artworkRow(_ title: String, name: String, kind: String, present: Bool, unused: Bool = false) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 4) { Text(title); Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                Text(unused ? "Not used with this template\(present ? " (\(name))" : "")" : name)
+                    .font(.caption).foregroundStyle(unused ? .orange : .secondary).lineLimit(1)
+            }
             Spacer()
             if present { Button("Reset") { model.clearArtwork(kind) } }
-            Button("Choose…") { model.chooseArtwork(kind) }
+            Button("Choose…") { model.chooseArtwork(kind) }.disabled(unused)
         }
     }
 }

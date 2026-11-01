@@ -58,6 +58,7 @@ final class BoothModel: ObservableObject {
         return rect.width / rect.height
     }
     var showingFinishedSheet: Bool { photos.count == 3 }
+    var templateReplacesBackground: Bool { templateBackground != nil }
     var viewerAspectRatio: CGFloat { showingFinishedSheet ? 1.5 : captureAspectRatio }
 
     init(defaults: UserDefaults = .standard) {
@@ -199,8 +200,7 @@ final class BoothModel: ObservableObject {
         reset()
         photos = images
         updateProof()
-        status = "Three photos imported. Your keepsake is ready."
-        if mergedOutputFolder != nil { save() }
+        status = "Three photos imported. Not saved; choose Save session to keep this sheet."
     }
 
     func chooseArtwork(_ kind: String) {

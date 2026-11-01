@@ -1,6 +1,6 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-10-31
+Last updated: 2026-11-01
 
 ## Current state
 Version 0.5.1.
@@ -55,4 +55,4 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 - Secrets: none used.
 
 ## Last session
-2026-10-31: Imported v0.5.1 from the Codex folder (Manual mode and Space trigger), built, ran the self-test, and pushed. Rewrote `README.md` and `docs/USER-GUIDE.md` to cover v0.2 to v0.5.1 and updated these continuity files. Hardware testing still not recorded.
+2026-11-01: Code audit. Fixed: Setup could open mid-capture through the Guest View button; Import 3 photos auto-saved test sheets into the finished sheets folder; Setup let you pick title or background art a template never draws; whitespace-only titles rendered blank; the self-test failed when rerun into the same folder. Open from the audit: photos may be captured below the camera's max resolution (`maxPhotoDimensions` never set; needs an iPhone to confirm), and Space gives no feedback when the camera is off.

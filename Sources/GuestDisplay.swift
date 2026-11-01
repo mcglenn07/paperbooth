@@ -123,7 +123,7 @@ struct GuestView: View {
         GeometryReader { geometry in
             let scale = min(geometry.size.width / 1280, geometry.size.height / 800)
             VStack(spacing: 16 * scale) {
-                Text(model.title.isEmpty ? "WELCOME TO THE PHOTOBOOTH" : model.title)
+                Text(model.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "WELCOME TO THE PHOTOBOOTH" : model.title)
                     .font(.system(size: max(16, 28 * scale), weight: .semibold, design: .rounded))
                     .lineLimit(2).minimumScaleFactor(0.5).multilineTextAlignment(.center)
                 ZStack {
