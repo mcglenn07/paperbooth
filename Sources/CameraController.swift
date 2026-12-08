@@ -135,26 +135,7 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
         }
     }
 
-    // The camera itself never mirrors: a mirrored camera connection can switch off macOS
-    // video effects such as Center Stage. Saved photos are flipped here in software instead.
     func capture(mirrored: Bool) async throws -> NSImage {
-        let image = try await captureUnmirrored()
-        return mirrored ? CameraController.mirroredHorizontally(image) : image
-    }
-
-    static func mirroredHorizontally(_ image: NSImage) -> NSImage {
-        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
-              let context = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: 0,
-                                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return image }
-        context.translateBy(x: CGFloat(cg.width), y: 0)
-        context.scaleBy(x: -1, y: 1)
-        context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
-        guard let flipped = context.makeImage() else { return image }
-        return NSImage(cgImage: flipped, size: image.size)
-    }
-
-    private func captureUnmirrored() async throws -> NSImage {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 guard self.session.isRunning, self.pending == nil else {
@@ -168,7 +149,7 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
                 } else { settings = AVCapturePhotoSettings() }
                 if let connection = self.output.connection(with: .video), connection.isVideoMirroringSupported {
                     connection.automaticallyAdjustsVideoMirroring = false
-                    connection.isVideoMirrored = false
+                    connection.isVideoMirrored = mirrored
                 }
                 self.captureID = settings.uniqueID
                 self.output.capturePhoto(with: settings, delegate: self)
@@ -258,9 +239,9 @@ final class PreviewView: NSView {
     override func layout() { super.layout(); preview.frame = bounds }
 }
 
-// Shows the camera unmirrored; callers mirror it on screen with scaleEffect.
 struct CameraPreview: NSViewRepresentable {
     let session: AVCaptureSession
+    let mirrored: Bool
     func makeNSView(context: Context) -> PreviewView {
         let view = PreviewView()
         view.preview.session = session
@@ -269,7 +250,7 @@ struct CameraPreview: NSViewRepresentable {
     func updateNSView(_ view: PreviewView, context: Context) {
         if let connection = view.preview.connection, connection.isVideoMirroringSupported {
             connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = false
+            connection.isVideoMirrored = mirrored
         }
     }
 }

@@ -73,7 +73,6 @@ Full setup, artwork coordinates, templates, and printing: [docs/USER-GUIDE.md](d
 
 | Version | Change |
 | --- | --- |
-| 0.6.0 | Separate mirror settings for the live preview and the saved photos. Mirroring is done on screen and in software, never by the camera, so Center Stage keeps working. |
 | 0.5.1 | In Manual mode, Space on the finished sheet acts as **Next guests** without starting a countdown. |
 | 0.5.0 | Manual capture mode with a Space-key trigger. |
 | 0.4.1 | Both viewers show the finished sheet until **Next guests**. |

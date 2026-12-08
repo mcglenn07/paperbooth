@@ -12,10 +12,7 @@ final class BoothModel: ObservableObject {
     @Published var subtitle: String { didSet { updateProof(); preferences.set(subtitle, forKey: "eventSubtitle") } }
     @Published var theme: String { didSet { updateProof(); preferences.set(theme, forKey: "theme") } }
     @Published var countdownSeconds: Int { didSet { preferences.set(countdownSeconds, forKey: "countdown") } }
-    // Live preview only (operator window and Guest View), mirrored on screen. Keeps the original key.
     @Published var mirrored: Bool { didSet { preferences.set(mirrored, forKey: "mirrorPhotos") } }
-    // Saved photos and the printed sheet.
-    @Published var mirrorOutput: Bool { didSet { preferences.set(mirrorOutput, forKey: "mirrorOutput") } }
     @Published var manualMode: Bool { didSet { preferences.set(manualMode, forKey: "manualMode") } }
     @Published var background: NSImage?
     @Published var titleArtwork: NSImage?
@@ -67,10 +64,7 @@ final class BoothModel: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         preferences = defaults
         manualMode = defaults.bool(forKey: "manualMode")
-        let previewMirror = defaults.object(forKey: "mirrorPhotos") == nil ? true : defaults.bool(forKey: "mirrorPhotos")
-        mirrored = previewMirror
-        // Before 0.6 one setting mirrored both; until output is set on its own, it follows that setting.
-        mirrorOutput = defaults.object(forKey: "mirrorOutput") == nil ? previewMirror : defaults.bool(forKey: "mirrorOutput")
+        mirrored = defaults.object(forKey: "mirrorPhotos") == nil ? true : defaults.bool(forKey: "mirrorPhotos")
         title = defaults.string(forKey: "eventTitle") ?? "A NIGHT TO\nREMEMBER"
         subtitle = defaults.string(forKey: "eventSubtitle") ?? "GOOD PEOPLE. GREAT MEMORIES."
         theme = defaults.string(forKey: "theme") ?? "Midnight"
@@ -148,7 +142,7 @@ final class BoothModel: ObservableObject {
                     }
                     countdown = nil
                     status = "Hold that pose…"
-                    let photo = try await capture(mirrorOutput)
+                    let photo = try await capture(mirrored)
                     try Task.checkCancellation()
                     photos.append(photo)
                     updateProof()

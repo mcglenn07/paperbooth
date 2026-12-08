@@ -1,6 +1,6 @@
 # Paperbooth: Context
 
-Last updated: 2026-12-08
+Last updated: 2026-10-31
 
 ## Purpose
 A native macOS photobooth for events. An iPhone on a mount acts as the camera through Continuity Camera; guests get three countdown photos composed into a printable 6 × 4-inch sheet with an event-title cell.
@@ -21,7 +21,7 @@ A native macOS photobooth for events. An iPhone on a mount acts as the camera th
 ## Stack and architecture
 - Languages / frameworks: Swift 5, SwiftUI + AppKit, AVFoundation (camera), ImageIO (JPEG + dpi metadata), UniformTypeIdentifiers. No external packages.
 - Build: `build.sh` calls `xcrun swiftc` directly on `Sources/*.swift`. There is no Xcode project file. Output is an ad-hoc-signed `build/Paperbooth.app` for arm64, macOS 14+.
-- Data store: `UserDefaults` (domain `local.paperbooth.mac`) for title, subtitle, theme, countdown, `mirrorPhotos` (live preview mirror), `mirrorOutput` (saved photo mirror), `manualMode`, backups folder, `finishedSheetsFolder`, guest display, and artwork file paths. Session photos stay in memory until saved.
+- Data store: `UserDefaults` (domain `local.paperbooth.mac`) for title, subtitle, theme, countdown, `mirrorPhotos`, `manualMode`, backups folder, `finishedSheetsFolder`, guest display, and artwork file paths. Session photos stay in memory until saved.
 - Hosting / deployment: none. Local app. Source at https://github.com/mcglenn07/paperbooth (public).
 - Development flow: Glenn builds features with Codex in `~/Documents/Codex/2026-10-27/do-y/outputs/Paperbooth Source/`, then the code is copied into this repo and committed. See CLAUDE.md for what to copy.
 - How the pieces fit:
@@ -64,8 +64,6 @@ Print area: 432 × 288 pt (6 × 4 in), landscape.
 | by 2026-10-30 | v0.3: one flat finished-sheets folder with unique, stable filenames | Picking sheets to upload is easier from one folder; re-saving must not create duplicates |
 | by 2026-10-30 | v0.4: Guest View on an extended display, fed by a video data output | Guests watch a separate screen; a second preview layer on the same camera was avoided |
 | by 2026-10-31 | v0.5: Manual mode with a local Space trigger, no global keyboard hook | Lets a host or clicker pace poses; a local monitor needs no extra macOS permission |
-| 2026-12-08 | v0.6: separate mirror settings for preview and output; `mirrorPhotos` kept as the preview key | Kids pose more easily with a mirrored preview, but prints should not be mirrored. Keeping the old key preserves existing preview settings |
-| 2026-12-08 | The camera connection is never mirrored; the preview flips on screen and saved photos flip in software | A first version mirrored the camera connection and Center Stage stopped working (observed, not fully isolated) |
 | 2026-10-31 | Only `Sources/` and `Info.plist` are imported from Codex | Codex's `build.sh` builds outside the repo, and its README and output folder hold local or event-specific files |
 
 ## Rejected approaches

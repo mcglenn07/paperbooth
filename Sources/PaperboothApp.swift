@@ -91,8 +91,7 @@ struct BoothView: View {
                         Text(camera.ready ? "CAMERA READY" : "CAMERA OFF").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
                     }
                     ZStack {
-                        CameraPreview(session: camera.session)
-                            .scaleEffect(x: model.mirrored ? -1 : 1, y: 1)
+                        CameraPreview(session: camera.session, mirrored: model.mirrored)
                         if model.showingFinishedSheet {
                             Color.black
                             FinishedSheetView(image: model.proof)
@@ -293,8 +292,7 @@ struct SetupView: View {
                     Text(camera.message).font(.caption).foregroundStyle(.secondary)
                     Text("For iPhone: use the same Apple Account on both devices, enable Continuity Camera, and mount the locked phone horizontally. A USB connection is also supported.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Toggle("Mirror live preview (operator and Guest View)", isOn: $model.mirrored)
-                    Toggle("Mirror saved and printed photos", isOn: $model.mirrorOutput)
+                    Toggle("Mirror preview and captured photos", isOn: $model.mirrored)
                     Stepper("Countdown: \(model.countdownSeconds) seconds per photo", value: $model.countdownSeconds, in: 2...10)
                 }
                 Section("Replaceable artwork") {
