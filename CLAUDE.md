@@ -28,6 +28,8 @@ Do this before saying the work is done.
 - Sheet geometry (1800 × 1200, 800 × 500 cells) is documented for users in `docs/USER-GUIDE.md`. Change both together.
 - The portfolio card for this project is in `~/Dev projects/portfolio/index.html`, Other Projects panel. Update it if features change. Pushing the portfolio's `main` deploys the live site.
 
+- Never set `isVideoMirrored = true` on a camera connection. Mirror on screen (`scaleEffect`) or in software (`CameraController.mirroredHorizontally`). A mirrored connection broke Center Stage.
+
 ## Preferences
 - Concise, direct writing. No filler. No em dashes.
 - Flag uncertainty instead of guessing.

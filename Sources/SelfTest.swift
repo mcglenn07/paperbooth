@@ -95,6 +95,29 @@ enum SelfTest {
         model.mirrored = true
         try require(BoothModel(defaults: UserDefaults(suiteName: preferenceSuite)!).mirrored,
                     "Mirror ON did not survive model recreation")
+        try require(model.mirrorOutput, "Output mirror must follow the old combined setting until set on its own")
+        model.mirrorOutput = false
+        let splitMirror = BoothModel(defaults: UserDefaults(suiteName: preferenceSuite)!)
+        try require(splitMirror.mirrored && !splitMirror.mirrorOutput, "Preview ON with output OFF did not persist separately")
+        let legacySuite = "local.paperbooth.tests.\(UUID().uuidString)"
+        let legacy = UserDefaults(suiteName: legacySuite)!
+        defer { legacy.removePersistentDomain(forName: legacySuite) }
+        legacy.set(false, forKey: "mirrorPhotos")
+        try require(!BoothModel(defaults: legacy).mirrorOutput, "Old mirror OFF setting did not carry over to output")
+        let halves = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 40, pixelsHigh: 20, bitsPerSample: 8, samplesPerPixel: 4,
+                                      hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        let halfBytes = halves.bitmapData!
+        for y in 0..<20 { for x in 0..<40 {
+            let i = y * halves.bytesPerRow + x * 4
+            halfBytes[i] = x < 20 ? 255 : 0; halfBytes[i + 1] = 0; halfBytes[i + 2] = x < 20 ? 0 : 255; halfBytes[i + 3] = 255
+        } }
+        let halvesImage = NSImage(size: NSSize(width: 40, height: 20)); halvesImage.addRepresentation(halves)
+        let flippedImage = CameraController.mirroredHorizontally(halvesImage)
+        let flippedRep = NSBitmapImageRep(cgImage: flippedImage.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+        let leftPixel = flippedRep.colorAt(x: 5, y: 10)!.usingColorSpace(.sRGB)!
+        let rightPixel = flippedRep.colorAt(x: 35, y: 10)!.usingColorSpace(.sRGB)!
+        try require(flippedRep.pixelsWide == 40 && flippedRep.pixelsHigh == 20 && leftPixel.blueComponent > 0.9 && rightPixel.redComponent > 0.9,
+                    "Software mirror did not flip the saved photo left to right at full size")
         func sheets(in folder: URL) throws -> [URL] {
             try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
                 .filter { $0.lastPathComponent.hasPrefix("sheet-6x4") && $0.pathExtension == "jpg" }
@@ -166,7 +189,7 @@ enum SelfTest {
         try require(!model.needsSave && model.savedFolder == customCollection && collectedFiles.count == 2 && collectedFiles.allSatisfy { $0.pathExtension == "jpg" },
                     "Choosing only a finished sheets folder must save without backup folders or original photos in that collection")
         print("PASS: flat finished-sheet collection, persistent folder selection, custom/default destinations, sheets-only saving, duplicate-free retries and failure recovery.")
-        print("PASS: mirror ON/OFF persistence, unique sheet filenames across sessions, stable filenames on re-save, and partial-session completion.")
+        print("PASS: mirror ON/OFF persistence, separate preview and output mirror, software mirror flip, unique sheet filenames across sessions, stable filenames on re-save, and partial-session completion.")
         // Render the guest screen with a synthetic camera frame; no camera access required.
         let guestModel = BoothModel(defaults: testPreferences)
         guestModel.title = "Primary Trick or Treat"
@@ -250,7 +273,11 @@ enum SelfTest {
         captureModel.finishedSheetsFolder = output.appendingPathComponent("manual-mode-sheets")
         var captured = 0
         var countdownTicks = 0
-        let fakeCapture: (Bool) async throws -> NSImage = { _ in captured += 1; return photos[(captured - 1) % 3] }
+        var captureMirrorFlags: [Bool] = []
+        captureModel.mirrored = true
+        captureModel.mirrorOutput = false
+        let fakeCapture: (Bool) async throws -> NSImage = { mirror in
+            captureMirrorFlags.append(mirror); captured += 1; return photos[(captured - 1) % 3] }
         let fakeSleep: (UInt64) async throws -> Void = { duration in
             try Task.checkCancellation()
             if duration == 1_000_000_000 { countdownTicks += 1 }
@@ -270,6 +297,7 @@ enum SelfTest {
             try finishCapture()
             try require(captured == expected && captureModel.photos.count == expected, "Manual trigger captured more than one photo")
         }
+        try require(captureMirrorFlags == [false, false, false], "Capture used the preview mirror setting instead of the output setting")
         try require(countdownTicks == captureModel.countdownSeconds * 3 && !captureModel.needsSave && captureModel.savedFolder != nil,
                     "Manual photos need separate countdowns and a saved sheet after photo three")
         captureModel.runCapture(capture: fakeCapture, sleep: fakeSleep)

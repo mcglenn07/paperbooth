@@ -1,9 +1,9 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-11-01
+Last updated: 2026-12-08
 
 ## Current state
-Version 0.5.1.
+Version 0.6.0.
 
 Works (verified 2026-10-31):
 - `./build.sh` builds `build/Paperbooth.app`.
@@ -46,6 +46,7 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 - Artwork and template files are remembered by absolute path. Moving or deleting them means they will not reload on next launch. A template's overlay, `.layout.json`, and base image must stay in one folder.
 - Session photos live in memory until saved. Quitting or a crash before saving loses them. The quit guard warns about unsaved sessions.
 - Printer drivers can override paper size and margins. Test print before every new printer.
+- An artwork or overlay file edited on disk is not reloaded while the app runs. Quit and reopen Paperbooth (or choose the file again) after replacing it.
 - Manual-mode Space only works while a Paperbooth window is active. If another app takes focus, the clicker stops triggering.
 
 ## If something is lost or broken
@@ -56,3 +57,6 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 
 ## Last session
 2026-11-01: Code audit. Fixed: Setup could open mid-capture through the Guest View button; Import 3 photos auto-saved test sheets into the finished sheets folder; Setup let you pick title or background art a template never draws; whitespace-only titles rendered blank; the self-test failed when rerun into the same folder. Open from the audit: photos may be captured below the camera's max resolution (`maxPhotoDimensions` never set; needs an iPhone to confirm), and Space gives no feedback when the camera is off.
+
+2026-12-08: Built a calibrated template for the Primary Christmas event (kept outside the repo, in the Codex outputs folder `Primary Christmas/`). Cut the window openings into the near-white edge fringe so no white line shows between the gold frame and the photos. Found that a replaced overlay file stays cached until the app restarts.
+2026-12-08: v0.6.0 splits the mirror setting. `mirrorPhotos` now controls only the live preview, flipped on screen; new `mirrorOutput` flips saved photos in software and defaults to the old `mirrorPhotos` value. No AVFoundation connection is mirrored any more, because an earlier attempt that mirrored the preview connection broke Center Stage. Self-test covers persistence, legacy carry-over, the software flip, and that capture uses the output flag. Not yet checked with a real iPhone capture.

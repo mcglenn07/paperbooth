@@ -41,7 +41,7 @@ A presentation clicker or remote works if another app maps one click to a plain 
 
 **Preview in window** shows the guest layout in a normal window, for trying it without a second monitor.
 
-Guest View uses the same camera and mirror setting, and keeps the current photo cell's framing, so it may show black bars around the preview. The chosen display is remembered, but Guest View only opens when you ask. Unplugging the guest monitor closes Guest View without resetting the session; reconnect and open it again. No screen-recording permission is needed.
+Guest View uses the same camera and the live preview mirror setting, and keeps the current photo cell's framing, so it may show black bars around the preview. The chosen display is remembered, but Guest View only opens when you ask. Unplugging the guest monitor closes Guest View without resetting the session; reconnect and open it again. No screen-recording permission is needed.
 
 ## Finished sheets folder
 
@@ -62,7 +62,11 @@ The sheets folder is remembered after quitting. Each completed session saves one
 - Event title or custom artwork at bottom right.
 - With a backups folder, each session also keeps its three full-resolution photos. Saved JPEGs are re-encoded at high quality, not byte-for-byte copies of imported files.
 - Photos are center-cropped to fit the cells. Leave some room around guests; the backed-up photos keep the full frame.
-- **Mirror preview and captured photos** controls both the preview and the saved photos, when the camera supports it. The setting is remembered.
+- Two mirror settings, both remembered:
+  - **Mirror live preview** flips the operator preview and Guest View on screen, so guests see themselves as in a mirror. This helps kids find their pose.
+  - **Mirror saved and printed photos** flips the captured photos. Leave it off so text and signs read correctly on the print.
+- The camera itself is never mirrored, so macOS video effects such as Center Stage keep working.
+- Upgrading from 0.5 or earlier: the saved-photos setting starts with your old mirror setting until you change it.
 
 The preview images in this folder show the built-in **Midnight** and **Warm paper** styles. Their numbered cells are placeholders.
 
