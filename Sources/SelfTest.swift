@@ -95,6 +95,15 @@ enum SelfTest {
         model.mirrored = true
         try require(BoothModel(defaults: UserDefaults(suiteName: preferenceSuite)!).mirrored,
                     "Mirror ON did not survive model recreation")
+        let previewView = PreviewView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        previewView.mirrored = true
+        previewView.layout()
+        let flip = previewView.preview.affineTransform()
+        try require(flip.a == -1 && flip.d == 1 && previewView.preview.bounds.size == CGSize(width: 400, height: 300)
+                    && previewView.preview.position == CGPoint(x: 200, y: 150),
+                    "Mirrored preview must flip on screen and still fill its view")
+        previewView.mirrored = false
+        try require(previewView.preview.affineTransform().isIdentity, "Preview mirror OFF must not flip the image")
         func sheets(in folder: URL) throws -> [URL] {
             try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
                 .filter { $0.lastPathComponent.hasPrefix("sheet-6x4") && $0.pathExtension == "jpg" }
@@ -166,7 +175,7 @@ enum SelfTest {
         try require(!model.needsSave && model.savedFolder == customCollection && collectedFiles.count == 2 && collectedFiles.allSatisfy { $0.pathExtension == "jpg" },
                     "Choosing only a finished sheets folder must save without backup folders or original photos in that collection")
         print("PASS: flat finished-sheet collection, persistent folder selection, custom/default destinations, sheets-only saving, duplicate-free retries and failure recovery.")
-        print("PASS: mirror ON/OFF persistence, unique sheet filenames across sessions, stable filenames on re-save, and partial-session completion.")
+        print("PASS: mirror ON/OFF persistence, on-screen preview flip, unique sheet filenames across sessions, stable filenames on re-save, and partial-session completion.")
         // Render the guest screen with a synthetic camera frame; no camera access required.
         let guestModel = BoothModel(defaults: testPreferences)
         guestModel.title = "Primary Trick or Treat"
@@ -250,7 +259,7 @@ enum SelfTest {
         captureModel.finishedSheetsFolder = output.appendingPathComponent("manual-mode-sheets")
         var captured = 0
         var countdownTicks = 0
-        let fakeCapture: (Bool) async throws -> NSImage = { _ in captured += 1; return photos[(captured - 1) % 3] }
+        let fakeCapture: () async throws -> NSImage = { captured += 1; return photos[(captured - 1) % 3] }
         let fakeSleep: (UInt64) async throws -> Void = { duration in
             try Task.checkCancellation()
             if duration == 1_000_000_000 { countdownTicks += 1 }
@@ -290,7 +299,7 @@ enum SelfTest {
         captureModel.cancel()
         try finishCapture()
         try require(captureModel.photos.isEmpty, "Cancelled countdown still captured a photo")
-        captureModel.runCapture(capture: { _ in throw BoothError.message("Test camera failure") }, sleep: fakeSleep)
+        captureModel.runCapture(capture: { throw BoothError.message("Test camera failure") }, sleep: fakeSleep)
         try finishCapture()
         try require(captureModel.photos.isEmpty && captureModel.error != nil, "Failed shot consumed a photo slot")
         captureModel.error = nil

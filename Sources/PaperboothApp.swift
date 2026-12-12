@@ -292,7 +292,7 @@ struct SetupView: View {
                     Text(camera.message).font(.caption).foregroundStyle(.secondary)
                     Text("For iPhone: use the same Apple Account on both devices, enable Continuity Camera, and mount the locked phone horizontally. A USB connection is also supported.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Toggle("Mirror preview and captured photos", isOn: $model.mirrored)
+                    Toggle("Mirror the live preview (saved photos are never mirrored)", isOn: $model.mirrored)
                     Stepper("Countdown: \(model.countdownSeconds) seconds per photo", value: $model.countdownSeconds, in: 2...10)
                 }
                 Section("Replaceable artwork") {

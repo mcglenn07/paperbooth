@@ -135,7 +135,10 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
         }
     }
 
-    func capture(mirrored: Bool) async throws -> NSImage {
+    // Photos are always saved unmirrored. The camera connection is never mirrored:
+    // mirroring it switched off macOS Video Effects such as Center Stage (2026-12-08).
+    // The live preview is flipped on screen instead (PreviewView, Guest View).
+    func capture() async throws -> NSImage {
         try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 guard self.session.isRunning, self.pending == nil else {
@@ -149,7 +152,7 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
                 } else { settings = AVCapturePhotoSettings() }
                 if let connection = self.output.connection(with: .video), connection.isVideoMirroringSupported {
                     connection.automaticallyAdjustsVideoMirroring = false
-                    connection.isVideoMirrored = mirrored
+                    connection.isVideoMirrored = false
                 }
                 self.captureID = settings.uniqueID
                 self.output.capturePhoto(with: settings, delegate: self)
@@ -228,6 +231,15 @@ final class CameraController: NSObject, ObservableObject, AVCapturePhotoCaptureD
 
 final class PreviewView: NSView {
     let preview = AVCaptureVideoPreviewLayer()
+    // Flips only what is drawn on screen. The camera feed and saved photos are untouched.
+    var mirrored = false {
+        didSet {
+            guard mirrored != oldValue else { return }
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            preview.setAffineTransform(mirrored ? CGAffineTransform(scaleX: -1, y: 1) : .identity)
+            CATransaction.commit()
+        }
+    }
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
@@ -236,7 +248,14 @@ final class PreviewView: NSView {
         layer?.addSublayer(preview)
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-    override func layout() { super.layout(); preview.frame = bounds }
+    // bounds + position, not frame: frame is undefined while the layer has a flip transform.
+    override func layout() {
+        super.layout()
+        CATransaction.begin(); CATransaction.setDisableActions(true)
+        preview.bounds = CGRect(origin: .zero, size: bounds.size)
+        preview.position = CGPoint(x: bounds.midX, y: bounds.midY)
+        CATransaction.commit()
+    }
 }
 
 struct CameraPreview: NSViewRepresentable {
@@ -250,7 +269,8 @@ struct CameraPreview: NSViewRepresentable {
     func updateNSView(_ view: PreviewView, context: Context) {
         if let connection = view.preview.connection, connection.isVideoMirroringSupported {
             connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = mirrored
+            connection.isVideoMirrored = false
         }
+        view.mirrored = mirrored
     }
 }

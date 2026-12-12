@@ -21,7 +21,7 @@ A native macOS photobooth for events. An iPhone on a mount acts as the camera th
 ## Stack and architecture
 - Languages / frameworks: Swift 5, SwiftUI + AppKit, AVFoundation (camera), ImageIO (JPEG + dpi metadata), UniformTypeIdentifiers. No external packages.
 - Build: `build.sh` calls `xcrun swiftc` directly on `Sources/*.swift`. There is no Xcode project file. Output is an ad-hoc-signed `build/Paperbooth.app` for arm64, macOS 14+.
-- Data store: `UserDefaults` (domain `local.paperbooth.mac`) for title, subtitle, theme, countdown, `mirrorPhotos`, `manualMode`, backups folder, `finishedSheetsFolder`, guest display, and artwork file paths. Session photos stay in memory until saved.
+- Data store: `UserDefaults` (domain `local.paperbooth.mac`) for title, subtitle, theme, countdown, `mirrorPhotos` (live preview mirror only), `manualMode`, backups folder, `finishedSheetsFolder`, guest display, and artwork file paths. Session photos stay in memory until saved.
 - Hosting / deployment: none. Local app. Source at https://github.com/mcglenn07/paperbooth (public).
 - Development flow: Glenn builds features with Codex in `~/Documents/Codex/2026-10-27/do-y/outputs/Paperbooth Source/`, then the code is copied into this repo and committed. See CLAUDE.md for what to copy.
 - How the pieces fit:
@@ -64,10 +64,12 @@ Print area: 432 × 288 pt (6 × 4 in), landscape.
 | by 2026-10-30 | v0.3: one flat finished-sheets folder with unique, stable filenames | Picking sheets to upload is easier from one folder; re-saving must not create duplicates |
 | by 2026-10-30 | v0.4: Guest View on an extended display, fed by a video data output | Guests watch a separate screen; a second preview layer on the same camera was avoided |
 | by 2026-10-31 | v0.5: Manual mode with a local Space trigger, no global keyboard hook | Lets a host or clicker pace poses; a local monitor needs no extra macOS permission |
+| 2026-12-12 | v0.6.1: mirror only the on-screen preview (layer flip in `PreviewView`, `scaleEffect` in Guest View); saved photos are always unmirrored; no camera connection is ever mirrored | Guests position more easily with a mirror view, prints must read correctly, and mirroring the camera connection switched off Center Stage on 2026-12-08 |
 | 2026-10-31 | Only `Sources/` and `Info.plist` are imported from Codex | Codex's `build.sh` builds outside the repo, and its README and output folder hold local or event-specific files |
 
 ## Rejected approaches
-- None recorded yet.
+- Mirroring the camera connection (`isVideoMirrored = true`) for the preview (2026-12-08): Center Stage stopped working.
+- A separate "mirror saved photos" setting with a software flip (v0.6.0, reverted 2026-12-08): output is always unmirrored, so the setting was unneeded.
 
 ## Constraints
 - Apple Silicon only (`-target arm64-apple-macosx14.0`). Intel Macs need a build change.

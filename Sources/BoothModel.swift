@@ -12,6 +12,7 @@ final class BoothModel: ObservableObject {
     @Published var subtitle: String { didSet { updateProof(); preferences.set(subtitle, forKey: "eventSubtitle") } }
     @Published var theme: String { didSet { updateProof(); preferences.set(theme, forKey: "theme") } }
     @Published var countdownSeconds: Int { didSet { preferences.set(countdownSeconds, forKey: "countdown") } }
+    // Live preview only (operator window and Guest View), flipped on screen. Saved photos are never mirrored.
     @Published var mirrored: Bool { didSet { preferences.set(mirrored, forKey: "mirrorPhotos") } }
     @Published var manualMode: Bool { didSet { preferences.set(manualMode, forKey: "manualMode") } }
     @Published var background: NSImage?
@@ -120,13 +121,13 @@ final class BoothModel: ObservableObject {
     }
 
     func start() {
-        runCapture(capture: { [camera] mirrored in try await camera.capture(mirrored: mirrored) },
+        runCapture(capture: { [camera] in try await camera.capture() },
                    sleep: { try await Task.sleep(nanoseconds: $0) })
     }
 
     // The same sequence is used by the button and keyboard trigger. Injectable I/O
     // lets tests exercise actual countdown/cancellation behavior without a camera.
-    func runCapture(capture: @escaping (Bool) async throws -> NSImage,
+    func runCapture(capture: @escaping () async throws -> NSImage,
                     sleep: @escaping (UInt64) async throws -> Void) {
         guard !takingPhotos, camera.ready, photos.count < 3 else { return }
         let targetCount = manualMode ? photos.count + 1 : 3
@@ -142,7 +143,7 @@ final class BoothModel: ObservableObject {
                     }
                     countdown = nil
                     status = "Hold that pose…"
-                    let photo = try await capture(mirrored)
+                    let photo = try await capture()
                     try Task.checkCancellation()
                     photos.append(photo)
                     updateProof()

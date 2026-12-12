@@ -1,9 +1,9 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-11-01
+Last updated: 2026-12-12
 
 ## Current state
-Version 0.5.1.
+Version 0.6.1.
 
 Works (verified 2026-10-31):
 - `./build.sh` builds `build/Paperbooth.app`.
@@ -56,3 +56,6 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 
 ## Last session
 2026-11-01: Code audit. Fixed: Setup could open mid-capture through the Guest View button; Import 3 photos auto-saved test sheets into the finished sheets folder; Setup let you pick title or background art a template never draws; whitespace-only titles rendered blank; the self-test failed when rerun into the same folder. Open from the audit: photos may be captured below the camera's max resolution (`maxPhotoDimensions` never set; needs an iPhone to confirm), and Space gives no feedback when the camera is off.
+
+2026-12-08: A first v0.6.0 mirrored the preview camera connection and Center Stage stopped working. A second v0.6.0 (on-screen flip plus a saved-photo mirror setting) was reverted the same day, mostly amid confusion over macOS menus: the macOS Video Effects preview is always mirrored by macOS, and its Center Stage switch can look stale until the menu is reopened. Neither is Paperbooth.
+2026-12-12: v0.6.1. **Mirror the live preview** flips only what is drawn on screen; photos are always captured and saved unmirrored, and no camera connection is mirrored. Self-test checks the preview flip. Not yet checked with the iPhone: Center Stage and zoom from Video Effects while the preview is mirrored.

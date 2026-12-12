@@ -1,6 +1,6 @@
 # Paperbooth user guide
 
-For version 0.5.1. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
+For version 0.6.1. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
 
 ## Set up
 
@@ -41,7 +41,7 @@ A presentation clicker or remote works if another app maps one click to a plain 
 
 **Preview in window** shows the guest layout in a normal window, for trying it without a second monitor.
 
-Guest View uses the same camera and mirror setting, and keeps the current photo cell's framing, so it may show black bars around the preview. The chosen display is remembered, but Guest View only opens when you ask. Unplugging the guest monitor closes Guest View without resetting the session; reconnect and open it again. No screen-recording permission is needed.
+Guest View uses the same camera and preview mirror setting, and keeps the current photo cell's framing, so it may show black bars around the preview. The chosen display is remembered, but Guest View only opens when you ask. Unplugging the guest monitor closes Guest View without resetting the session; reconnect and open it again. No screen-recording permission is needed.
 
 ## Finished sheets folder
 
@@ -62,7 +62,7 @@ The sheets folder is remembered after quitting. Each completed session saves one
 - Event title or custom artwork at bottom right.
 - With a backups folder, each session also keeps its three full-resolution photos. Saved JPEGs are re-encoded at high quality, not byte-for-byte copies of imported files.
 - Photos are center-cropped to fit the cells. Leave some room around guests; the backed-up photos keep the full frame.
-- **Mirror preview and captured photos** controls both the preview and the saved photos, when the camera supports it. The setting is remembered.
+- **Mirror the live preview** flips the preview on the operator window and Guest View, like a mirror, so guests can position themselves. Saved and printed photos are never mirrored. The setting is remembered. Zoom, Center Stage and other camera effects in the macOS Video Effects menu still apply.
 
 The preview images in this folder show the built-in **Midnight** and **Warm paper** styles. Their numbered cells are placeholders.
 
