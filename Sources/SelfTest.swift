@@ -339,6 +339,24 @@ enum SelfTest {
             var rejected = false
             do { _ = try TemplateLayout.load(for: badURL) } catch { rejected = true }
             try require(rejected, "Invalid layout was not rejected")
+            // An overlay without its layout file must be flagged, and one with it must not.
+            let loneOverlay = output.appendingPathComponent("lone-overlay.png")
+            try (template.representations.first as? NSBitmapImageRep ?? NSBitmapImageRep(data: template.tiffRepresentation!)!)
+                .representation(using: .png, properties: [:])!.write(to: loneOverlay)
+            try? FileManager.default.removeItem(at: loneOverlay.deletingPathExtension().appendingPathExtension("layout.json"))
+            let layoutSuite = "local.paperbooth.selftest.layout"
+            let layoutPrefs = UserDefaults(suiteName: layoutSuite)!
+            defer { layoutPrefs.removePersistentDomain(forName: layoutSuite) }
+            layoutPrefs.set(loneOverlay.path, forKey: "asset.overlay")
+            let lone = BoothModel(defaults: layoutPrefs)
+            try require(lone.overlay != nil && lone.overlayPhotoRects == nil && lone.missingLayoutFileName == "lone-overlay.layout.json",
+                        "Overlay without a layout file was not flagged")
+            layoutPrefs.set(templateURL.path, forKey: "asset.overlay")
+            let paired = BoothModel(defaults: layoutPrefs)
+            try require(paired.overlayPhotoRects != nil && paired.missingLayoutFileName == nil, "Overlay with a layout file was flagged as missing")
+            lone.clearArtwork("overlay")
+            try require(lone.missingLayoutFileName == nil, "Missing-layout warning survived removing the overlay")
+            print("PASS: overlay without its layout file is flagged; paired overlay and removed overlay are not.")
             print("PASS: custom template alignment, transparent windows, original event panel, preview/export and invalid-layout handling.")
         }
         print("PASS: dimensions, 300 dpi, photo order/orientation, crop, title art, overlay, styles, full/partial session saving, unique session folders, and reset.")

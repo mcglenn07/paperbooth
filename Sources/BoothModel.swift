@@ -19,6 +19,8 @@ final class BoothModel: ObservableObject {
     @Published var titleArtwork: NSImage?
     @Published var overlay: NSImage?
     @Published var overlayPhotoRects: [NSRect]?
+    // Set when an overlay has no "<name>.layout.json" beside it, so photos fall back to the standard grid.
+    @Published var missingLayoutFileName: String?
     private var templateBackground: NSImage?
     @Published var backgroundName = "Original geometric design"
     @Published var titleArtworkName = "Editable event title"
@@ -107,6 +109,7 @@ final class BoothModel: ObservableObject {
         let base = try layout?.background(nextTo: url)
         overlayPhotoRects = layout?.photos.map(\.rect)
         templateBackground = base
+        missingLayoutFileName = layout == nil ? url.deletingPathExtension().appendingPathExtension("layout.json").lastPathComponent : nil
     }
 
     func triggerManualAction() {
@@ -228,7 +231,7 @@ final class BoothModel: ObservableObject {
         case "titleArtwork": titleArtwork = nil; titleArtworkName = "Editable event title"
         default:
             overlay = nil; overlayName = "No overlay"
-            overlayPhotoRects = nil; templateBackground = nil
+            overlayPhotoRects = nil; templateBackground = nil; missingLayoutFileName = nil
         }
         preferences.removeObject(forKey: "asset.\(kind)")
         updateProof()

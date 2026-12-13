@@ -30,6 +30,7 @@ Do this before saying the work is done.
 
 - Never set `isVideoMirrored = true` on any camera connection; it broke Center Stage. Mirror the preview on screen only (`PreviewView.mirrored`, Guest View `scaleEffect`). Saved photos are always unmirrored.
 - The macOS Video Effects menu preview is always mirrored by macOS. Paperbooth cannot change it.
+- macOS has no camera zoom API (`videoZoomFactor` is iOS-only). Any zoom in Paperbooth is a digital crop.
 
 ## Preferences
 - Concise, direct writing. No filler. No em dashes.

@@ -1,9 +1,9 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ## Current state
-Version 0.6.1.
+Version 0.6.2.
 
 Works (verified 2026-10-31):
 - `./build.sh` builds `build/Paperbooth.app`.
@@ -20,9 +20,10 @@ Not tested by Claude:
 TBD: whether Glenn has run any of these at an event. Record results here.
 
 ## Next steps
-1. Run the hardware checklist in `README.md` ("Before an event") and write the results under Current state.
-2. Make one test print on the intended printer with 4 × 6 paper, landscape, borderless if supported.
-3. TBD: decide whether to publish a downloadable build (GitHub release with a zipped app).
+1. Build v0.7.0 (self-service core): milestone 1 in `docs/PLAN-v0.7.md`. Settle its open questions first.
+2. Run the hardware checklist in `README.md` ("Before an event") and write the results under Current state.
+3. Make one test print on the intended printer with 4 × 6 paper, landscape, borderless if supported. Silent printing (v0.7.1) depends on this.
+4. TBD: decide whether to publish a downloadable build (GitHub release with a zipped app).
 
 ## How to get running from zero
 ```sh
@@ -59,3 +60,5 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 
 2026-12-08: A first v0.6.0 mirrored the preview camera connection and Center Stage stopped working. A second v0.6.0 (on-screen flip plus a saved-photo mirror setting) was reverted the same day, mostly amid confusion over macOS menus: the macOS Video Effects preview is always mirrored by macOS, and its Center Stage switch can look stale until the menu is reopened. Neither is Paperbooth.
 2026-12-12: v0.6.1. **Mirror the live preview** flips only what is drawn on screen; photos are always captured and saved unmirrored, and no camera connection is mirrored. Self-test checks the preview flip. Not yet checked with the iPhone: Center Stage and zoom from Video Effects while the preview is mirrored.
+2026-12-13: Planned v0.7 self-service mode (`docs/PLAN-v0.7.md`): kiosk lock with PIN, auto-reset, silent print, camera auto-recovery, raised-hand start, two-fist digital zoom. Checked the SDK: macOS has no camera zoom API, Vision hand and body pose are available. No code written.
+2026-12-13: v0.6.2. A Desktop cleanup deleted the frame's `.layout.json`; at next launch Paperbooth silently fell back to the standard grid and two sheets had paper-coloured bars in the photo openings. Now an orange warning names the missing file (main window and Setup). Self-test covers it. Event files moved to `~/Documents/Paperbooth/` (Frames, and per event: Finished Sheets, Sessions); app settings point there.

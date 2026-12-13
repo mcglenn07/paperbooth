@@ -1,6 +1,6 @@
 # Paperbooth: Context
 
-Last updated: 2026-10-31
+Last updated: 2026-12-13
 
 ## Purpose
 A native macOS photobooth for events. An iPhone on a mount acts as the camera through Continuity Camera; guests get three countdown photos composed into a printable 6 × 4-inch sheet with an event-title cell.
@@ -14,8 +14,8 @@ A native macOS photobooth for events. An iPhone on a mount acts as the camera th
 - Goal: all finished sheets land in one folder, ready to pick for uploading.
 - Non-goal: sharing service, accounts, or uploads.
 - Non-goal: freeform layout editor. The four cells are fixed.
-- Non-goal: printer-specific integration. Printing goes through the system print dialog.
-- Non-goal: kiosk lock. Full-screen mode only.
+- Goal (planned, v0.7): self-service mode, so the booth runs unattended. Plan in `docs/PLAN-v0.7.md`.
+- Non-goal: printer-specific integration. Printing uses the system print system (dialog today; silent print to a saved printer planned for v0.7.1).
 - Non-goal: App Store or notarized distribution (for now).
 
 ## Stack and architecture
@@ -65,6 +65,9 @@ Print area: 432 × 288 pt (6 × 4 in), landscape.
 | by 2026-10-30 | v0.4: Guest View on an extended display, fed by a video data output | Guests watch a separate screen; a second preview layer on the same camera was avoided |
 | by 2026-10-31 | v0.5: Manual mode with a local Space trigger, no global keyboard hook | Lets a host or clicker pace poses; a local monitor needs no extra macOS permission |
 | 2026-12-12 | v0.6.1: mirror only the on-screen preview (layer flip in `PreviewView`, `scaleEffect` in Guest View); saved photos are always unmirrored; no camera connection is ever mirrored | Guests position more easily with a mirror view, prints must read correctly, and mirroring the camera connection switched off Center Stage on 2026-12-08 |
+| 2026-12-13 | v0.7 plan: self-service mode with a kiosk lock behind a PIN, replacing the old "no kiosk lock" non-goal | Glenn wants to leave the booth running while guests use it alone, and may run it as a paid service |
+| 2026-12-13 | Gestures use Apple's Vision body and hand pose with simple rules, not an LLM or a trained model | On-device, offline, fast enough for live video, and no training data needed |
+| 2026-12-13 | Gesture zoom will be a digital centre crop | `AVCaptureDevice.videoZoomFactor` is unavailable on macOS, so apps cannot zoom the camera |
 | 2026-10-31 | Only `Sources/` and `Info.plist` are imported from Codex | Codex's `build.sh` builds outside the repo, and its README and output folder hold local or event-specific files |
 
 ## Rejected approaches

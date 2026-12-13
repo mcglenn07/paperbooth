@@ -188,7 +188,9 @@ struct BoothView: View {
                             .onChange(of: model.title) { _, value in if value.count > 120 { model.title = String(value.prefix(120)) } }
                         TextField("Date or a short message", text: $model.subtitle).textFieldStyle(.roundedBorder)
                             .onChange(of: model.subtitle) { _, value in if value.count > 64 { model.subtitle = String(value.prefix(64)) } }
-                        if model.overlayPhotoRects != nil {
+                        if let missing = model.missingLayoutFileName {
+                            Text("No photo placement file found (\(missing)). Photos use the standard grid and may not line up with this overlay. Put that file in the same folder as the overlay, then choose the overlay again.").font(.caption).foregroundStyle(.orange)
+                        } else if model.overlayPhotoRects != nil {
                             Text("Your full-sheet template includes the title and photo placement.").font(.caption).foregroundStyle(.secondary)
                         } else if model.titleArtwork != nil { Text("Your title artwork replaces these text fields on the sheet.").font(.caption).foregroundStyle(.secondary) }
                         HStack {
@@ -301,6 +303,9 @@ struct SetupView: View {
                     artworkRow("Title cell", name: model.titleArtworkName, kind: "titleArtwork", present: model.titleArtwork != nil,
                                unused: model.overlayPhotoRects != nil)
                     artworkRow("Overlay", name: model.overlayName, kind: "overlay", present: model.overlay != nil)
+                    if let missing = model.missingLayoutFileName {
+                        Text("No photo placement file found (\(missing)). Photos use the standard grid and may not line up with this overlay. Put that file in the same folder as the overlay, then choose the overlay again.").font(.caption).foregroundStyle(.orange)
+                    }
                     if model.overlayPhotoRects != nil {
                         Text("Photo placement is matched to this template. Its artwork includes the background and event title.").font(.caption).foregroundStyle(.secondary)
                     }

@@ -1,6 +1,6 @@
 # Paperbooth user guide
 
-For version 0.6.1. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
+For version 0.6.2. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
 
 ## Set up
 
@@ -108,6 +108,7 @@ When an overlay's photo openings do not match the default cells, add a layout fi
 - `photos` lists exactly three cells, in order, each at least 20 px wide and tall and inside the canvas.
 - `baseImage` is optional. It is a background image drawn under the photos, and must be in the same folder.
 - With a template, the built-in borders and title cell are hidden, so put the event title in the template's artwork. The camera preview matches each cell's shape.
+- Keep the overlay and its layout file together. If you move or delete only one, Paperbooth shows an orange "No photo placement file found" warning and uses the standard grid, so photos will not line up with the openings.
 
 Select the overlay PNG in **Setup → Overlay**; Paperbooth loads the layout file and base image automatically. Keep all of a template's files together. If the layout file is invalid or the base image is missing, Paperbooth shows an error and keeps the current template. Choosing an ordinary PNG with no layout file returns to the standard layout.
 
