@@ -246,6 +246,11 @@ enum SelfTest {
         guestModel.updateProof()
         try require(!guestModel.showingFinishedSheet, "Incomplete session incorrectly shows a finished sheet")
         print("PASS: completed sheet stays on both viewers, remains unmirrored, survives camera/save changes and resets for next guests.")
+        // Presentation clickers send arrows or Page Up/Down; letters must not trigger.
+        try require([49, 123, 124, 125, 126, 116, 121].allSatisfy { SpaceTrigger.triggerKeyCodes.contains($0) } &&
+                    !SpaceTrigger.triggerKeyCodes.contains(0) && !SpaceTrigger.triggerKeyCodes.contains(36),
+                    "Clicker keys are not accepted as triggers")
+        print("PASS: Space, arrow keys and Page Up/Down (presentation clickers) trigger; other keys do not.")
         var gate = SpacePressGate()
         try require(gate.press(isRepeat: false), "Initial Space did not trigger")
         try require(!gate.press(isRepeat: true) && !gate.press(isRepeat: false), "Held or duplicate Space retriggered")

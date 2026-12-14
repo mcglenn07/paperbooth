@@ -170,7 +170,7 @@ struct BoothView: View {
                         Button("Import 3 photos…") { requestReset("import") }
                         if !model.photos.isEmpty { Button("Retake all") { requestReset("reset") } }
                         Spacer()
-                        Text("\(model.countdownSeconds)s countdown · \(model.manualMode ? "Manual · Space per photo" : "Automatic · 3 poses")").foregroundStyle(.tertiary)
+                        Text("\(model.countdownSeconds)s countdown · \(model.manualMode ? "Manual · Space or clicker per photo" : "Automatic · 3 poses")").foregroundStyle(.tertiary)
                     }.font(.system(size: 11)).buttonStyle(.borderless).disabled(model.takingPhotos)
                     Spacer(minLength: 0)
                 }.frame(maxWidth: .infinity)
@@ -282,7 +282,7 @@ struct SetupView: View {
                         Text("Automatic — three photos in sequence").tag(false)
                         Text("Manual — one photo per press").tag(true)
                     }.disabled(model.takingPhotos)
-                    Text("Manual: press Space or Capture photo for each countdown. When the finished sheet is displayed, Space returns to the camera for the next guests; press again to capture. Keep Paperbooth active; Space types normally when editing text.")
+                    Text("Manual: press Space, a presentation clicker (arrow or Page Up/Down keys) or Capture photo for each countdown. When the finished sheet is displayed, Space returns to the camera for the next guests; press again to capture. Keep Paperbooth active; Space types normally when editing text.")
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
                         Picker("Camera", selection: Binding(get: { camera.selectedID }, set: { camera.select($0) })) {

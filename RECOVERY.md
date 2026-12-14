@@ -1,9 +1,9 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-12-13
+Last updated: 2026-12-14
 
 ## Current state
-Version 0.6.2.
+Version 0.6.3.
 
 Works (verified 2026-10-31):
 - `./build.sh` builds `build/Paperbooth.app`.
@@ -62,3 +62,4 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 2026-12-12: v0.6.1. **Mirror the live preview** flips only what is drawn on screen; photos are always captured and saved unmirrored, and no camera connection is mirrored. Self-test checks the preview flip. Not yet checked with the iPhone: Center Stage and zoom from Video Effects while the preview is mirrored.
 2026-12-13: Planned v0.7 self-service mode (`docs/PLAN-v0.7.md`): kiosk lock with PIN, auto-reset, silent print, camera auto-recovery, raised-hand start, two-fist digital zoom. Checked the SDK: macOS has no camera zoom API, Vision hand and body pose are available. No code written.
 2026-12-13: v0.6.2. A Desktop cleanup deleted the frame's `.layout.json`; at next launch Paperbooth silently fell back to the standard grid and two sheets had paper-coloured bars in the photo openings. Now an orange warning names the missing file (main window and Setup). Self-test covers it. Event files moved to `~/Documents/Paperbooth/` (Frames, and per event: Finished Sheets, Sessions); app settings point there.
+2026-12-14: v0.6.3. Glenn's PowerPoint clicker as the shutter: arrow keys and Page Up/Down now trigger like Space (`SpaceTrigger.triggerKeyCodes`). Self-test checks the key set. Not yet tested with the physical clicker.

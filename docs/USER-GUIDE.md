@@ -1,6 +1,6 @@
 # Paperbooth user guide
 
-For version 0.6.2. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
+For version 0.6.3. Paperbooth runs on Apple Silicon Macs with macOS 14 or later.
 
 ## Set up
 
@@ -24,10 +24,10 @@ In Manual mode, while the finished sheet is on screen, Space acts as **Next gues
 
 ### Using a clicker
 
-A presentation clicker or remote works if another app maps one click to a plain **Space** press and release, with no modifier keys. Pairing and mapping the clicker happen outside Paperbooth.
+A presentation clicker (PowerPoint pointer) works without setup. Its next and back buttons send **Right/Left Arrow** or **Page Down/Page Up**, and Paperbooth treats any of those, plus **Up/Down Arrow**, exactly like Space. Plug in the clicker's USB receiver and keep the Paperbooth window active. Buttons that send other keys (such as the "blank screen" or "start slideshow" button) do nothing.
 
 - Presses during a countdown or capture are ignored, not queued. Holding the key does not repeat.
-- Space only triggers capture when the booth window or Guest View is the active window. It is not a system-wide shortcut.
+- Space (or a clicker key) only triggers capture when the booth window or Guest View is the active window. It is not a system-wide shortcut.
 - Space types normally in text fields and does nothing while Setup or a dialog is open.
 - Before the event, finish editing any text, then click the camera view so it has keyboard focus.
 

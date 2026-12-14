@@ -14,6 +14,10 @@ struct SpacePressGate {
 
 @MainActor
 final class SpaceTrigger {
+    // Space, plus the keys presentation clickers send for next/back:
+    // Right/Left Arrow, Down/Up Arrow and Page Down/Page Up. Any of them takes the photo.
+    nonisolated static let triggerKeyCodes: Set<UInt16> = [49, 124, 123, 125, 126, 121, 116]
+
     weak var model: BoothModel?
     private var monitor: Any?
     private var deactivateObserver: NSObjectProtocol?
@@ -33,7 +37,7 @@ final class SpaceTrigger {
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-        guard event.keyCode == 49 else { return event }
+        guard Self.triggerKeyCodes.contains(event.keyCode) else { return event }
         if event.type == .keyUp {
             let consumed = consumedPress
             gate.release()
