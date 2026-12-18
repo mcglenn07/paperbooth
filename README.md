@@ -2,7 +2,7 @@
 
 A native macOS photobooth for events. Mount an iPhone as the camera through Continuity Camera, and guests get three countdown shots composed into a printable 6 × 4-inch sheet with an event-title cell.
 
-Current version: **0.6.4**
+Current version: **0.6.4**. Download the ready-to-run Mac app from [Releases](https://github.com/mcglenn07/paperbooth/releases/latest) (Apple Silicon, macOS 14+).
 
 ![Warm paper layout](docs/Warm-paper-layout.png)
 

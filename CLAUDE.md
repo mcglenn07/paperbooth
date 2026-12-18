@@ -22,7 +22,8 @@ Do this before saying the work is done.
 - Add a self-test check in `SelfTest.swift` for any change to rendering or export.
 
 ## Gotchas
-- `build/` is gitignored. Never commit the built app.
+- `build/` is gitignored. Never commit the built app. Ship builds as GitHub release assets instead (steps in RECOVERY.md).
+- `gh release create --target` needs a branch name or full SHA; a short SHA fails with "target_commitish is invalid".
 - Importing a Codex update from `~/Documents/Codex/2026-10-27/do-y/outputs/Paperbooth Source/`: copy only `Sources/*.swift` and `Info.plist`. Keep this repo's `build.sh` (Codex's builds to `../Paperbooth.app`) and `README.md`. Never commit files from the outputs folder itself, such as `Renamed-event-photos.csv` or event photos. Build and run the self-test before committing, and update the README version table.
 - `Info.plist` needs `NSCameraUsageDescription` and `NSCameraUseContinuityCameraDeviceType`, or the app crashes when it asks for camera access (first key) or never finds the iPhone (second key).
 - Sheet geometry (1800 × 1200, 800 × 500 cells) is documented for users in `docs/USER-GUIDE.md`. Change both together.

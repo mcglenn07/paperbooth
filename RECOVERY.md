@@ -23,7 +23,7 @@ TBD: whether Glenn has run any of these at an event. Record results here.
 1. Build v0.7.0 (self-service core): milestone 1 in `docs/PLAN-v0.7.md`. Settle its open questions first.
 2. Run the hardware checklist in `README.md` ("Before an event") and write the results under Current state.
 3. Make one test print on the intended printer with 4 × 6 paper, landscape, borderless if supported. Silent printing (v0.7.1) depends on this.
-4. TBD: decide whether to publish a downloadable build (GitHub release with a zipped app).
+4. Each new version: build, run the self-test, package `build/Paperbooth-<version>/` (app, `How to install.txt`, `User Guide.md`), zip with `ditto -c -k --norsrc --noextattr --keepParent`, then `gh release create v<version> <zip> --target main`. First release: v0.6.4 (2026-12-18).
 
 ## How to get running from zero
 ```sh
