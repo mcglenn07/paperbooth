@@ -1,6 +1,6 @@
 # Paperbooth: Context
 
-Last updated: 2026-12-13
+Last updated: 2026-12-18
 
 ## Purpose
 A native macOS photobooth for events. An iPhone on a mount acts as the camera through Continuity Camera; guests get three countdown photos composed into a printable 6 × 4-inch sheet with an event-title cell.
@@ -27,7 +27,7 @@ A native macOS photobooth for events. An iPhone on a mount acts as the camera th
 - How the pieces fit:
   - `CameraController.swift`: device discovery, still capture, and a video data output that feeds Guest View (max 1920 px, 24 fps). All session work runs on the serial queue `app.paperbooth.camera`.
   - `BoothModel.swift`: `@MainActor` session state: countdown, shots, import, save, reset, print, settings. `runCapture` takes capture and sleep closures so tests can fake the camera.
-  - `SheetRenderer.swift`: draws the 1800 × 1200 sheet. Layer order: background, photos and borders, title cell, overlay.
+  - `SheetRenderer.swift`: draws the 1800 × 1200 sheet. Layer order: background, photos and borders, title cell, overlay, software notice.
   - `TemplateLayout.swift`: loads `<overlay>.layout.json` (three photo rects, optional base image) for calibrated templates.
   - `GuestDisplay.swift`: `GuestDisplayController` owns the Guest View window on a chosen screen and closes it if the screen disconnects.
   - `SpaceTrigger.swift`: local key monitor. In Manual mode, one Space press (no modifiers, Paperbooth window active, not in a text field) calls `triggerManualAction`. `SpacePressGate` blocks held keys and repeats.
@@ -68,6 +68,7 @@ Print area: 432 × 288 pt (6 × 4 in), landscape.
 | 2026-12-13 | v0.7 plan: self-service mode with a kiosk lock behind a PIN, replacing the old "no kiosk lock" non-goal | Glenn wants to leave the booth running while guests use it alone, and may run it as a paid service |
 | 2026-12-13 | Gestures use Apple's Vision body and hand pose with simple rules, not an LLM or a trained model | On-device, offline, fast enough for live video, and no training data needed |
 | 2026-12-13 | Gesture zoom will be a digital centre crop | `AVCaptureDevice.videoZoomFactor` is unavailable on macOS, so apps cannot zoom the camera |
+| 2026-12-18 | v0.6.4: tiny faint "MGT" mark 3 mm (35 px) from the right and bottom edges, drawn last (above overlays), plus "Paperbooth by MGT" in each JPEG's TIFF Software tag; no setting to turn either off | Proof of authorship if ownership is ever disputed, while staying as unobtrusive as possible (Glenn rejected a centred line and a dark backing pill as too visible). 3 mm, not 1 mm, because borderless printing trims 1 to 2 mm per edge. The visible mark survives sites that strip metadata; the metadata survives crops of the corner |
 | 2026-10-31 | Only `Sources/` and `Info.plist` are imported from Codex | Codex's `build.sh` builds outside the repo, and its README and output folder hold local or event-specific files |
 
 ## Rejected approaches

@@ -2,7 +2,7 @@
 
 A native macOS photobooth for events. Mount an iPhone as the camera through Continuity Camera, and guests get three countdown shots composed into a printable 6 × 4-inch sheet with an event-title cell.
 
-Current version: **0.6.3**
+Current version: **0.6.4**
 
 ![Warm paper layout](docs/Warm-paper-layout.png)
 
@@ -73,6 +73,7 @@ Full setup, artwork coordinates, templates, and printing: [docs/USER-GUIDE.md](d
 
 | Version | Change |
 | --- | --- |
+| 0.6.4 | Every sheet carries a tiny "MGT" mark tucked into the bottom-right corner, about 3 mm from each edge so borderless prints keep it (15 px, about 1.3 mm tall printed), drawn above any overlay, and every saved JPEG has "Paperbooth by MGT" in its Software metadata. Dark ink on Warm paper, faint light text with a shadow everywhere else. |
 | 0.6.3 | Presentation clickers work as the shutter: Right/Left/Up/Down Arrow and Page Down/Page Up act exactly like Space in Manual mode (text fields still get the arrows). |
 | 0.6.2 | If an overlay has no `<name>.layout.json` beside it, Paperbooth shows an orange warning in the main window and Setup instead of silently using the standard grid. |
 | 0.6.1 | **Mirror the live preview** flips only the on-screen preview (operator window and Guest View). Saved and printed photos are never mirrored, and the camera feed is never mirrored, so macOS Video Effects such as Center Stage keep working. |

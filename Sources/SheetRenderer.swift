@@ -119,6 +119,34 @@ enum SheetRenderer {
             overlay.draw(in: NSRect(origin: .zero, size: size), from: .zero, operation: .sourceOver,
                          fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
         }
+        // Dark ink on the plain Warm paper theme; light text with a shadow on Midnight or custom artwork.
+        drawSoftwareNotice(darkInk: warm && style.background == nil && style.overlay == nil)
+    }
+
+    static let softwareNotice = "MGT"
+    // Also written into every JPEG's metadata (TIFF Software), invisible on the print.
+    static let softwareCredit = "Paperbooth by MGT"
+    // Drawn last, above any overlay, so every sheet carries it. 15 px at 300 dpi is about 1.3 mm tall.
+    // Faint on purpose: light text with a soft shadow, visible up close but not distracting.
+    // 3 mm (35 px at 300 dpi) from the right and bottom edges, so borderless prints (which trim 1 to 2 mm)
+    // keep it. The rect is placed so the glyphs' baseline sits 35 px above the bottom, and +2 on the right offsets the trailing letter spacing.
+    static let softwareNoticeFont = NSFont.systemFont(ofSize: 15, weight: .medium)
+    static let softwareNoticeRect = NSRect(x: 1800 - 35 + 2 - 200, y: 1200 - 35 - softwareNoticeFont.ascender,
+                                           width: 200, height: 20)
+
+    private static func drawSoftwareNotice(darkInk: Bool) {
+        NSGraphicsContext.saveGraphicsState()
+        if !darkInk {
+            let shadow = NSShadow()
+            shadow.shadowColor = NSColor.black.withAlphaComponent(0.55)
+            shadow.shadowOffset = .zero
+            shadow.shadowBlurRadius = 2
+            shadow.set()
+        }
+        let color = darkInk ? NSColor(hex: 0x183137).withAlphaComponent(0.6) : NSColor.white.withAlphaComponent(0.8)
+        text(softwareNotice, in: softwareNoticeRect, font: softwareNoticeFont,
+             color: color, tracking: 2, alignment: .right)
+        NSGraphicsContext.restoreGraphicsState()
     }
 
     static func fill(_ image: NSImage, in rect: NSRect) {
@@ -155,7 +183,8 @@ enum SheetRenderer {
         }
         CGImageDestinationAddImage(destination, cgImage, [kCGImageDestinationLossyCompressionQuality: 0.96,
                                                         kCGImagePropertyDPIWidth: dpi,
-                                                        kCGImagePropertyDPIHeight: dpi] as CFDictionary)
+                                                        kCGImagePropertyDPIHeight: dpi,
+                                                        kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFSoftware: softwareCredit]] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { throw BoothError.message("The JPEG file could not be saved.") }
         return data as Data
     }

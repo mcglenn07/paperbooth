@@ -72,7 +72,7 @@ In **Setup → Replaceable artwork**:
 
 - **Background:** an 1800 × 1200 image. It sits behind the photos and title cell. Other proportions are center-cropped.
 - **Title cell:** an 800 × 500 image that replaces the whole event-title cell, including its text.
-- **Overlay:** an 1800 × 1200 transparent PNG, drawn last across the whole sheet. Keep the photo openings transparent, or the overlay will cover the photos.
+- **Overlay:** an 1800 × 1200 transparent PNG, drawn across the whole sheet, under only the small software notice. Keep the photo openings transparent, or the overlay will cover the photos.
 
 Use **Reset** beside an item to go back to the original design. Paperbooth remembers where each file is, so keep the artwork in the same place.
 
@@ -84,6 +84,8 @@ For custom artwork, these are the default cell positions, measured from the **to
 | Photo 2 | 920 | 80 | 800 | 500 |
 | Photo 3 | 80 | 620 | 800 | 500 |
 | Event title | 920 | 620 | 800 | 500 |
+
+A small "MGT" mark is always drawn in the bottom-right corner, about 35 px (3 mm) from the right and bottom edges (roughly x 1730 to 1765, y 1154 to 1165). Keep important artwork out of that corner.
 
 The default photo borders extend 8 px outside each photo cell. Use an overlay to cover or restyle them.
 

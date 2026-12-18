@@ -1,9 +1,9 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 
 ## Current state
-Version 0.6.3.
+Version 0.6.4 (2026-12-18): faint "MGT" mark at the bottom right of every sheet, and "Paperbooth by MGT" in each JPEG's Software metadata. Self-test passes (new notice check). Not yet test-printed: the MGT mark sits 3 mm from the right and bottom edges so a borderless print (1 to 2 mm trim per edge) should keep it. Confirm on the first test print.
 
 Works (verified 2026-10-31):
 - `./build.sh` builds `build/Paperbooth.app`.

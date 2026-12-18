@@ -42,6 +42,8 @@ enum SelfTest {
         try require(properties[kCGImagePropertyPixelHeight] as? Int == 1200, "Incorrect sheet height")
         try require(properties[kCGImagePropertyDPIWidth] as? Int == 300, "Incorrect horizontal DPI")
         try require(properties[kCGImagePropertyDPIHeight] as? Int == 300, "Incorrect vertical DPI")
+        let tiff = properties[kCGImagePropertyTIFFDictionary] as? NSDictionary
+        try require(tiff?[kCGImagePropertyTIFFSoftware] as? String == SheetRenderer.softwareCredit, "Software credit missing from JPEG metadata")
         let rep = sheet.representations[0] as! NSBitmapImageRep
         for (index, point) in [(200, 200), (1050, 200), (200, 750)].enumerated() {
             let color = rep.colorAt(x: point.0, y: point.1)!.usingColorSpace(.sRGB)!
@@ -55,7 +57,23 @@ enum SelfTest {
         try require(titlePixel.redComponent > 0.9 && titlePixel.blueComponent > 0.9, "Title artwork did not replace title cell")
         let overlay = SheetRenderer.render(photos: photos, style: SheetStyle(overlay: solid(.yellow)))
         let overlayPixel = (overlay.representations[0] as! NSBitmapImageRep).colorAt(x: 200, y: 200)!.usingColorSpace(.sRGB)!
-        try require(overlayPixel.redComponent > 0.9 && overlayPixel.greenComponent > 0.9, "Overlay was not drawn last")
+        try require(overlayPixel.redComponent > 0.9 && overlayPixel.greenComponent > 0.9, "Overlay was not drawn under the software notice")
+        // The software notice sits above a full-sheet overlay at the bottom centre.
+        let overlayRep = overlay.representations[0] as! NSBitmapImageRep
+        var noticePixels = 0
+        let noticeArea = SheetRenderer.softwareNoticeRect
+        for y in Int(noticeArea.minY)..<Int(noticeArea.maxY) {
+            for x in stride(from: Int(noticeArea.minX), to: Int(noticeArea.maxX), by: 2) {
+                let pixel = overlayRep.colorAt(x: x, y: y)!.usingColorSpace(.sRGB)!
+                if pixel.blueComponent > 0.5 || pixel.redComponent < 0.6 { noticePixels += 1 }
+            }
+        }
+        try require(noticePixels > 50, "Software notice missing above the overlay")
+        try require(SheetRenderer.softwareNoticeRect.minY >= SheetRenderer.cells[2].maxY + 8,
+                    "Software notice overlaps the photo cells")
+        let lightFrame = SheetRenderer.render(photos: photos, style: SheetStyle(overlay: solid(.white, size: SheetRenderer.size)))
+        try (lightFrame.representations[0] as! NSBitmapImageRep).representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent("notice-on-light-overlay.png"))
+        print("PASS: software notice drawn at the bottom, above overlays and clear of the cells.")
         let cropImage = NSImage(size: NSSize(width: 2400, height: 1000), flipped: true) { rect in
             NSColor.red.setFill(); rect.fill()
             NSColor.green.setFill(); NSRect(x: 400, y: 0, width: 1600, height: 1000).fill()
