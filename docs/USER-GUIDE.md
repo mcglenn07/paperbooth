@@ -27,6 +27,7 @@ In Manual mode, while the finished sheet is on screen, Space acts as **Next gues
 A presentation clicker (PowerPoint pointer) works without setup. Its next and back buttons send **Right/Left Arrow** or **Page Down/Page Up**, and Paperbooth treats any of those, plus **Up/Down Arrow**, exactly like Space. Plug in the clicker's USB receiver and keep the Paperbooth window active. Buttons that send other keys (such as the "blank screen" or "start slideshow" button) do nothing.
 
 - Presses during a countdown or capture are ignored, not queued. Holding the key does not repeat.
+- A **Bluetooth selfie remote** that sends **Volume Up** also works in Manual mode, even while the cursor is in a text box. Pair it in **System Settings → Bluetooth**. macOS still raises the Mac's volume on each press, so mute or unplug speakers if that matters. The keyboard's own Volume Up key also takes a photo in Manual mode.
 - Space (or a clicker key) only triggers capture when the booth window or Guest View is the active window. It is not a system-wide shortcut.
 - Space types normally in text fields and does nothing while Setup or a dialog is open.
 - Before the event, finish editing any text, then click the camera view so it has keyboard focus.

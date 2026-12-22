@@ -282,7 +282,7 @@ struct SetupView: View {
                         Text("Automatic — three photos in sequence").tag(false)
                         Text("Manual — one photo per press").tag(true)
                     }.disabled(model.takingPhotos)
-                    Text("Manual: press Space, a presentation clicker (arrow or Page Up/Down keys) or Capture photo for each countdown. When the finished sheet is displayed, Space returns to the camera for the next guests; press again to capture. Keep Paperbooth active; Space types normally when editing text.")
+                    Text("Manual: press Space, a presentation clicker (arrow or Page Up/Down keys), a Bluetooth selfie remote (Volume Up) or Capture photo for each countdown. When the finished sheet is displayed, Space returns to the camera for the next guests; press again to capture. Keep Paperbooth active; Space types normally when editing text.")
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
                         Picker("Camera", selection: Binding(get: { camera.selectedID }, set: { camera.select($0) })) {

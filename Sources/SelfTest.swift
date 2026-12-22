@@ -269,6 +269,19 @@ enum SelfTest {
                     !SpaceTrigger.triggerKeyCodes.contains(0) && !SpaceTrigger.triggerKeyCodes.contains(36),
                     "Clicker keys are not accepted as triggers")
         print("PASS: Space, arrow keys and Page Up/Down (presentation clickers) trigger; other keys do not.")
+        // Bluetooth selfie remotes send Volume Up as a media key; other media keys must not trigger.
+        func mediaPress(_ key: Int, _ state: Int, isRepeat: Bool = false, subtype: Int16 = 8) -> SpaceTrigger.Press? {
+            NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                               context: nil, subtype: subtype, data1: (key << 16) | (state << 8) | (isRepeat ? 1 : 0), data2: -1)
+                .flatMap { SpaceTrigger.press(from: $0) }
+        }
+        try require(mediaPress(0, 0xA) == SpaceTrigger.Press(isDown: true, isRepeat: false) &&
+                    mediaPress(0, 0xA, isRepeat: true) == SpaceTrigger.Press(isDown: true, isRepeat: true) &&
+                    mediaPress(0, 0xB) == SpaceTrigger.Press(isDown: false, isRepeat: false),
+                    "Volume Up is not read as a shutter press")
+        try require([1, 7, 16, 17, 18].allSatisfy { mediaPress($0, 0xA) == nil } && mediaPress(0, 0xA, subtype: 7) == nil,
+                    "Another media key triggers the shutter")
+        print("PASS: Volume Up (Bluetooth selfie remotes) triggers; other media keys do not.")
         var gate = SpacePressGate()
         try require(gate.press(isRepeat: false), "Initial Space did not trigger")
         try require(!gate.press(isRepeat: true) && !gate.press(isRepeat: false), "Held or duplicate Space retriggered")

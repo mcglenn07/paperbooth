@@ -1,8 +1,10 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-12-18
+Last updated: 2026-12-22
 
 ## Current state
+Version 0.6.5 (2026-12-22, released on GitHub): Volume Up works as the shutter for Bluetooth selfie remotes. Glenn confirmed it with the real SelfieCom remote on 2026-12-22. It first did nothing; it worked after Volume Up was exempted from the text-field check (likely cause: the Event title field had the cursor).
+
 Version 0.6.4 (2026-12-18): faint "MGT" mark at the bottom right of every sheet, and "Paperbooth by MGT" in each JPEG's Software metadata. Self-test passes (new notice check). Not yet test-printed: the MGT mark sits 3 mm from the right and bottom edges so a borderless print (1 to 2 mm trim per edge) should keep it. Confirm on the first test print.
 
 Works (verified 2026-10-31):

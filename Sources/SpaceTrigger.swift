@@ -18,6 +18,29 @@ final class SpaceTrigger {
     // Right/Left Arrow, Down/Up Arrow and Page Down/Page Up. Any of them takes the photo.
     nonisolated static let triggerKeyCodes: Set<UInt16> = [49, 124, 123, 125, 126, 121, 116]
 
+    // Bluetooth selfie remotes send the Volume Up media key, which AppKit delivers as a
+    // system-defined event instead of keyDown/keyUp. macOS still changes the volume.
+    struct Press: Equatable {
+        let isDown: Bool
+        let isRepeat: Bool
+    }
+
+    nonisolated static func press(from event: NSEvent) -> Press? {
+        switch event.type {
+        case .keyDown, .keyUp:
+            guard triggerKeyCodes.contains(event.keyCode) else { return nil }
+            return Press(isDown: event.type == .keyDown, isRepeat: event.type == .keyDown && event.isARepeat)
+        case .systemDefined:
+            // Subtype 8 is a media key: key code in the high word, 0xA (down) or 0xB (up), repeat in bit 0.
+            guard event.subtype.rawValue == 8, (event.data1 >> 16) & 0xFFFF == 0 else { return nil }
+            let state = (event.data1 >> 8) & 0xFF
+            guard state == 0xA || state == 0xB else { return nil }
+            return Press(isDown: state == 0xA, isRepeat: event.data1 & 1 == 1)
+        default:
+            return nil
+        }
+    }
+
     weak var model: BoothModel?
     private var monitor: Any?
     private var deactivateObserver: NSObjectProtocol?
@@ -26,7 +49,7 @@ final class SpaceTrigger {
 
     func install() {
         guard monitor == nil else { return }
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .systemDefined]) { [weak self] event in
             guard let self else { return event }
             return self.handle(event)
         }
@@ -37,8 +60,8 @@ final class SpaceTrigger {
     }
 
     private func handle(_ event: NSEvent) -> NSEvent? {
-        guard Self.triggerKeyCodes.contains(event.keyCode) else { return event }
-        if event.type == .keyUp {
+        guard let press = Self.press(from: event) else { return event }
+        if !press.isDown {
             let consumed = consumedPress
             gate.release()
             consumedPress = false
@@ -50,13 +73,15 @@ final class SpaceTrigger {
               NSApp.modalWindow == nil, let window = NSApp.keyWindow,
               window.attachedSheet == nil,
               (window is GuestWindow || window.title == "Paperbooth"),
-              !(window.firstResponder is NSTextView), !(window.firstResponder is NSTextField) else {
+              // Volume Up never types, so a remote works even while a text field has the cursor.
+              event.type == .systemDefined ||
+              !(window.firstResponder is NSTextView || window.firstResponder is NSTextField) else {
             // Remember that this press began outside capture controls; don't turn
             // its auto-repeat into a shutter if focus moves while it is held.
-            _ = gate.press(isRepeat: event.isARepeat)
+            _ = gate.press(isRepeat: press.isRepeat)
             return event
         }
-        let fire = gate.press(isRepeat: event.isARepeat)
+        let fire = gate.press(isRepeat: press.isRepeat)
         consumedPress = true
         if fire { model.triggerManualAction() }
         // Consume to prevent an additional focused-button action. After review,
