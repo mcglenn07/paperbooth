@@ -284,6 +284,18 @@ struct SetupView: View {
                     }.disabled(model.takingPhotos)
                     Text("Manual: press Space, a presentation clicker (arrow or Page Up/Down keys), a Bluetooth selfie remote (Volume Up) or Capture photo for each countdown. When the finished sheet is displayed, Space returns to the camera for the next guests; press again to capture. Keep Paperbooth active; Space types normally when editing text.")
                         .font(.caption).foregroundStyle(.secondary)
+                    if model.manualMode {
+                        HStack {
+                            Text(model.volumeKeyBlocked
+                                 ? "Selfie remote: Volume Up takes photos without changing the Mac's volume."
+                                 : "Selfie remote: each press also raises the Mac's volume. To stop that, allow Paperbooth under Accessibility, then come back here.")
+                                .font(.caption).foregroundStyle(.secondary)
+                            if !model.volumeKeyBlocked {
+                                Spacer()
+                                Button("Stop volume changes…") { SpaceTrigger.requestVolumeKeyPermission() }
+                            }
+                        }
+                    }
                     HStack {
                         Picker("Camera", selection: Binding(get: { camera.selectedID }, set: { camera.select($0) })) {
                             if camera.devices.isEmpty { Text("Enable camera to discover devices").tag("") }

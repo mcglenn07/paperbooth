@@ -1,8 +1,10 @@
 # Paperbooth: Recovery
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Current state
+Version 0.6.6 (2026-12-23, released on GitHub): optional blocking of the volume change from selfie remotes, through an event tap that needs Accessibility permission. Self-test passes. Glenn confirmed with the real remote that the volume popup is gone.
+
 Version 0.6.5 (2026-12-22, released on GitHub): Volume Up works as the shutter for Bluetooth selfie remotes. Glenn confirmed it with the real SelfieCom remote on 2026-12-22. It first did nothing; it worked after Volume Up was exempted from the text-field check (likely cause: the Event title field had the cursor).
 
 Version 0.6.4 (2026-12-18): faint "MGT" mark at the bottom right of every sheet, and "Paperbooth by MGT" in each JPEG's Software metadata. Self-test passes (new notice check). Not yet test-printed: the MGT mark sits 3 mm from the right and bottom edges so a borderless print (1 to 2 mm trim per edge) should keep it. Confirm on the first test print.
@@ -50,6 +52,7 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 - Session photos live in memory until saved. Quitting or a crash before saving loses them. The quit guard warns about unsaved sessions.
 - Printer drivers can override paper size and margins. Test print before every new printer.
 - Manual-mode Space only works while a Paperbooth window is active. If another app takes focus, the clicker stops triggering.
+- Accessibility permission is tied to the exact build because the app is ad-hoc signed. After a rebuild or update, System Settings can show Paperbooth as on while it has no effect: remove it with the minus button and allow it again.
 
 ## If something is lost or broken
 - Backups / copies: GitHub `mcglenn07/paperbooth` (`main`). Codex's working copy, including a prebuilt `Paperbooth.app`, `Paperbooth.zip`, and the event templates, is in `~/Documents/Codex/2026-10-27/do-y/outputs/`.
@@ -65,3 +68,4 @@ Manual check without a camera: open the app, click **Import 3 photos…**, choos
 2026-12-13: Planned v0.7 self-service mode (`docs/PLAN-v0.7.md`): kiosk lock with PIN, auto-reset, silent print, camera auto-recovery, raised-hand start, two-fist digital zoom. Checked the SDK: macOS has no camera zoom API, Vision hand and body pose are available. No code written.
 2026-12-13: v0.6.2. A Desktop cleanup deleted the frame's `.layout.json`; at next launch Paperbooth silently fell back to the standard grid and two sheets had paper-coloured bars in the photo openings. Now an orange warning names the missing file (main window and Setup). Self-test covers it. Event files moved to `~/Documents/Paperbooth/` (Frames, and per event: Finished Sheets, Sessions); app settings point there.
 2026-12-14: v0.6.3. Glenn's PowerPoint clicker as the shutter: arrow keys and Page Up/Down now trigger like Space (`SpaceTrigger.triggerKeyCodes`). Self-test checks the key set. Not yet tested with the physical clicker.
+2026-12-23: v0.6.6. Optional event tap stops selfie remotes from raising the volume (Setup button, Accessibility permission). Built and self-tested; confirmed by Glenn with the remote and released. The Accessibility list on his Mac had no plus button; the Setup button is how the app gets into that list.

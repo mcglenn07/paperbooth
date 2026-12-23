@@ -15,6 +15,8 @@ final class BoothModel: ObservableObject {
     // Live preview only (operator window and Guest View), flipped on screen. Saved photos are never mirrored.
     @Published var mirrored: Bool { didSet { preferences.set(mirrored, forKey: "mirrorPhotos") } }
     @Published var manualMode: Bool { didSet { preferences.set(manualMode, forKey: "manualMode") } }
+    // True while SpaceTrigger's event tap keeps Volume Up from changing the volume.
+    @Published var volumeKeyBlocked = false
     @Published var background: NSImage?
     @Published var titleArtwork: NSImage?
     @Published var overlay: NSImage?

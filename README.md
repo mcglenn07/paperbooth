@@ -73,6 +73,7 @@ Full setup, artwork coordinates, templates, and printing: [docs/USER-GUIDE.md](d
 
 | Version | Change |
 | --- | --- |
+| 0.6.6 | With Accessibility permission (**Setup → Stop volume changes…**, optional), a selfie remote takes photos without raising the Mac's volume or showing the volume popup. |
 | 0.6.5 | Bluetooth selfie remotes work as the shutter in Manual mode: the Volume Up key they send acts like Space. macOS still raises the volume on each press. |
 | 0.6.4 | Every sheet carries a tiny "MGT" mark tucked into the bottom-right corner, about 3 mm from each edge so borderless prints keep it (15 px, about 1.3 mm tall printed), drawn above any overlay, and every saved JPEG has "Paperbooth by MGT" in its Software metadata. Dark ink on Warm paper, faint light text with a shadow everywhere else. |
 | 0.6.3 | Presentation clickers work as the shutter: Right/Left/Up/Down Arrow and Page Down/Page Up act exactly like Space in Manual mode (text fields still get the arrows). |

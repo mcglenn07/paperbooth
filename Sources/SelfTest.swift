@@ -281,7 +281,12 @@ enum SelfTest {
                     "Volume Up is not read as a shutter press")
         try require([1, 7, 16, 17, 18].allSatisfy { mediaPress($0, 0xA) == nil } && mediaPress(0, 0xA, subtype: 7) == nil,
                     "Another media key triggers the shutter")
-        print("PASS: Volume Up (Bluetooth selfie remotes) triggers; other media keys do not.")
+        // The event tap receives CGEvents, so the key must survive the conversion there and back.
+        let tapEvent = NSEvent.otherEvent(with: .systemDefined, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0,
+                                          context: nil, subtype: 8, data1: 0xA << 8, data2: -1)?.cgEvent.flatMap { NSEvent(cgEvent: $0) }
+        try require(tapEvent.flatMap { SpaceTrigger.press(from: $0) } == SpaceTrigger.Press(isDown: true, isRepeat: false),
+                    "Volume Up is not recognised in the event tap")
+        print("PASS: Volume Up (Bluetooth selfie remotes) triggers, also through the event tap; other media keys do not.")
         var gate = SpacePressGate()
         try require(gate.press(isRepeat: false), "Initial Space did not trigger")
         try require(!gate.press(isRepeat: true) && !gate.press(isRepeat: false), "Held or duplicate Space retriggered")
